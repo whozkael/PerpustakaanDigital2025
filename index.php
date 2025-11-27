@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BukuHub - Perpustakaan Sekolah Digital</title>
+    <title>PustakaMaya - Perpustakaan Sekolah Digital</title>
     
     <!-- Font Awesome untuk Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -19,7 +19,7 @@
     <!-- Navbar -->
     <nav class="navbar">
         <div class="container">
-            <a href="#" class="logo">
+            <a href="#beranda" class="logo">
                 <i class="fas fa-book-open"></i>
                 <span>BukuHub</span>
             </a>
@@ -31,7 +31,7 @@
             </ul>
 
             <div class="nav-actions">
-                <button class="btn btn-primary">Login</button>
+                <a href="src/login.php" class="btn btn-primary">Login</a>
                 <button class="menu-toggle">
                     <i class="fas fa-bars"></i>
                 </button>
@@ -63,7 +63,7 @@
                         <i class="fas fa-book-open"></i>
                         Jelajahi Katalog
                     </button>
-                    <button class="btn btn-outline">Daftar Gratis</button>
+                    <a href="src/login.php" class="btn btn-outline">Daftar Gratis</a>
                 </div>
 
                 <div class="hero-stats">
@@ -629,4 +629,22 @@
                         <i class="fas fa-star"></i>
                         <i class="fas fa-star"></i>
                     </div>
-                    <p class="testimonial-text">"Notifikasi pengingat pengembalian buku sangat berguna! Jadi gak khawatir telat
+                    <p class="testimonial-text">"Notifikasi pengingat pengembalian buku sangat berguna! Jadi nggak khawatir telat lagi."</p>
+                    <div class="testimonial-author">
+                        <h4>Nadia Putri</h4>
+                        <p>Kelas 10</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer (simple) -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; <?php echo date('Y'); ?> BukuHub - Perpustakaan Digital Sekolah</p>
+        </div>
+    </footer>
+
+</body>
+</html>

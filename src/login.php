@@ -19,15 +19,17 @@
 
 </head>
 <body>
+
     <!-- Navbar -->
     <nav class="navbar">
         <div class="container">
-            <a href="index.php" class="logo">
+            <!-- naik satu folder ke index.php -->
+            <a href="../index.php" class="logo">
                 <i class="fas fa-book-open"></i>
                 <span>BukuHub</span>
             </a>
             <div class="nav-actions">
-                <a href="index.php" class="btn btn-outline">Kembali ke Beranda</a>
+                <a href="../index.php" class="btn btn-outline">Kembali ke Beranda</a>
             </div>
         </div>
     </nav>
@@ -37,7 +39,7 @@
         <h2>Masuk ke BukuHub</h2>
         <p>Masukkan kredensial kamu untuk melanjutkan</p>
         
-        <form id="loginForm">
+        <form id="loginForm" method="POST">
             <div class="form-group">
                 <label for="email">Email atau Username</label>
                 <input type="text" id="email" name="email" placeholder="Masukkan email atau username" required>
@@ -56,11 +58,10 @@
         
         <div class="login-links">
             <a href="#">Lupa Password?</a>
+            <!-- register.php juga di folder src, jadi path-nya cukup ini -->
             <a href="register.php">Belum punya akun? Daftar</a>
         </div>
     </div>
 
-        <!-- js login -->
-    <script src="../assets/login.js"></script>
 </body>
 </html>
