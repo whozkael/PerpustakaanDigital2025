@@ -117,168 +117,62 @@ $buku_rekomendasi = fetch_all(
     </section>
 
     <!-- Rekomendasi Buku Section -->
-    <section class="rekomendasi-buku" id="katalog">
-        <div class="container">
-            <div class="section-header">
-                <h2>Rekomendasi Buku</h2>
-                <p>Koleksi buku pilihan yang wajib kamu baca</p>
-            </div>
+<section class="rekomendasi-buku" id="katalog">
+    <div class="container">
+        <div class="section-header">
+            <h2>Rekomendasi Buku</h2>
+            <p>Koleksi buku pilihan yang wajib kamu baca</p>
+        </div>
 
-            <div class="book-carousel-wrapper">
-                <div class="book-carousel">
-                    <!-- Row 1 -->
-                    <div class="carousel-row">
-                        <div class="book-item" data-id="1">
-                            <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=300&h=450&fit=crop" alt="Buku 1">
-                            <div class="book-overlay">
-                                <h4>Laskar Pelangi</h4>
-                                <p>Andrea Hirata</p>
+        <div class="book-carousel-wrapper">
+            <div class="book-carousel">
+                <div class="carousel-row">
+                    <?php if (!empty($buku_rekomendasi)): ?>
+                        <?php foreach ($buku_rekomendasi as $buku): ?>
+                            <div class="book-item" data-id="<?php echo $buku['id']; ?>">
+                                <?php
+                                // kalau kamu simpan nama file di kolom cover (misal: laskar.jpg) dan file ada di folder uploads
+                                $cover = 'assets/default-cover.jpg';
+                                if (!empty($buku['cover'])) {
+                                    $cover = 'uploads/' . $buku['cover'];
+                                    // kalau di DB kamu simpan URL penuh, cukup: $cover = $buku['cover'];
+                                }
+                                ?>
+                                <img src="<?php echo htmlspecialchars($cover); ?>"
+                                    alt="<?php echo htmlspecialchars($buku['judul']); ?>">
+                                <div class="book-overlay">
+                                    <h4><?php echo htmlspecialchars($buku['judul']); ?></h4>
+                                    <p><?php echo htmlspecialchars($buku['penulis']); ?></p>
+                                </div>
                             </div>
-                        </div>
-                        <div class="book-item" data-id="2">
-                            <img src="https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=300&h=450&fit=crop" alt="Buku 2">
-                            <div class="book-overlay">
-                                <h4>Bumi Manusia</h4>
-                                <p>Pramoedya A.T.</p>
-                            </div>
-                        </div>
-                        <div class="book-item">
-                            <img src="https://images.unsplash.com/photo-1512820790803-83ca734da794?w=300&h=450&fit=crop" alt="Buku 3">
-                            <div class="book-overlay">
-                                <h4>Sang Pemimpi</h4>
-                                <p>Andrea Hirata</p>
-                            </div>
-                        </div>
-                        <div class="book-item">
-                            <img src="https://images.unsplash.com/photo-1495446815901-a7297e633e8d?w=300&h=450&fit=crop" alt="Buku 4">
-                            <div class="book-overlay">
-                                <h4>Perahu Kertas</h4>
-                                <p>Dee Lestari</p>
-                            </div>
-                        </div>
-                        <div class="book-item">
-                            <img src="https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=300&h=450&fit=crop" alt="Buku 5">
-                            <div class="book-overlay">
-                                <h4>Negeri 5 Menara</h4>
-                                <p>Ahmad Fuadi</p>
-                            </div>
-                        </div>
-                        
-                        <div class="book-item">
-                            <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=300&h=450&fit=crop" alt="Buku 1">
-                            <div class="book-overlay">
-                                <h4>Laskar Pelangi</h4>
-                                <p>Andrea Hirata</p>
-                            </div>
-                        </div>
-                        <div class="book-item">
-                            <img src="https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=300&h=450&fit=crop" alt="Buku 2">
-                            <div class="book-overlay">
-                                <h4>Bumi Manusia</h4>
-                                <p>Pramoedya A.T.</p>
-                            </div>
-                        </div>
-                        <div class="book-item">
-                            <img src="https://images.unsplash.com/photo-1512820790803-83ca734da794?w=300&h=450&fit=crop" alt="Buku 3">
-                            <div class="book-overlay">
-                                <h4>Sang Pemimpi</h4>
-                                <p>Andrea Hirata</p>
-                            </div>
-                        </div>
-                        <div class="book-item">
-                            <img src="https://images.unsplash.com/photo-1495446815901-a7297e633e8d?w=300&h=450&fit=crop" alt="Buku 4">
-                            <div class="book-overlay">
-                                <h4>Perahu Kertas</h4>
-                                <p>Dee Lestari</p>
-                            </div>
-                        </div>
-                        <div class="book-item">
-                            <img src="https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=300&h=450&fit=crop" alt="Buku 5">
-                            <div class="book-overlay">
-                                <h4>Negeri 5 Menara</h4>
-                                <p>Ahmad Fuadi</p>
-                            </div>
-                        </div>
-                    </div>
+                        <?php endforeach; ?>
 
-                    <!-- Row 2 -->
-                    <div class="carousel-row">
-                        <div class="book-item">
-                            <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=300&h=450&fit=crop" alt="Buku 6">
-                            <div class="book-overlay">
-                                <h4>Ronggeng Dukuh Paruk</h4>
-                                <p>Ahmad Tohari</p>
+                        <!-- Duplikat untuk efek loop, pakai data yang sama -->
+                        <?php foreach ($buku_rekomendasi as $buku): ?>
+                            <div class="book-item" data-id="<?php echo $buku['id']; ?>">
+                                <?php
+                                $cover = 'assets/default-cover.jpg';
+                                if (!empty($buku['cover'])) {
+                                    $cover = 'uploads/' . $buku['cover'];
+                                }
+                                ?>
+                                <img src="<?php echo htmlspecialchars($cover); ?>"
+                                    alt="<?php echo htmlspecialchars($buku['judul']); ?>">
+                                <div class="book-overlay">
+                                    <h4><?php echo htmlspecialchars($buku['judul']); ?></h4>
+                                    <p><?php echo htmlspecialchars($buku['penulis']); ?></p>
+                                </div>
                             </div>
-                        </div>
-                        <div class="book-item">
-                            <img src="https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=300&h=450&fit=crop" alt="Buku 7">
-                            <div class="book-overlay">
-                                <h4>Cantik Itu Luka</h4>
-                                <p>Eka Kurniawan</p>
-                            </div>
-                        </div>
-                        <div class="book-item">
-                            <img src="https://images.unsplash.com/photo-1519682337058-a94d519337bc?w=300&h=450&fit=crop" alt="Buku 8">
-                            <div class="book-overlay">
-                                <h4>Pulang</h4>
-                                <p>Leila S. Chudori</p>
-                            </div>
-                        </div>
-                        <div class="book-item">
-                            <img src="https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=300&h=450&fit=crop" alt="Buku 9">
-                            <div class="book-overlay">
-                                <h4>Hujan</h4>
-                                <p>Tere Liye</p>
-                            </div>
-                        </div>
-                        <div class="book-item">
-                            <img src="https://images.unsplash.com/photo-1532012197267-da84d127e765?w=300&h=450&fit=crop" alt="Buku 10">
-                            <div class="book-overlay">
-                                <h4>Bintang</h4>
-                                <p>Tere Liye</p>
-                            </div>
-                        </div>
-                        <!-- Duplikat untuk seamless loop -->
-                        <div class="book-item">
-                            <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=300&h=450&fit=crop" alt="Buku 6">
-                            <div class="book-overlay">
-                                <h4>Ronggeng Dukuh Paruk</h4>
-                                <p>Ahmad Tohari</p>
-                            </div>
-                        </div>
-                        <div class="book-item">
-                            <img src="https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=300&h=450&fit=crop" alt="Buku 7">
-                            <div class="book-overlay">
-                                <h4>Cantik Itu Luka</h4>
-                                <p>Eka Kurniawan</p>
-                            </div>
-                        </div>
-                        <div class="book-item">
-                            <img src="https://images.unsplash.com/photo-1519682337058-a94d519337bc?w=300&h=450&fit=crop" alt="Buku 8">
-                            <div class="book-overlay">
-                                <h4>Pulang</h4>
-                                <p>Leila S. Chudori</p>
-                            </div>
-                        </div>
-                        <div class="book-item">
-                            <img src="https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=300&h=450&fit=crop" alt="Buku 9">
-                            <div class="book-overlay">
-                                <h4>Hujan</h4>
-                                <p>Tere Liye</p>
-                            </div>
-                        </div>
-                        <div class="book-item">
-                            <img src="https://images.unsplash.com/photo-1532012197267-da84d127e765?w=300&h=450&fit=crop" alt="Buku 10">
-                            <div class="book-overlay">
-                                <h4>Bintang</h4>
-                                <p>Tere Liye</p>
-                            </div>
-                        </div>
-                    </div>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <p>Belum ada data buku di database.</p>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
-    </section>
+    </div>
+</section>
+
 
     <!-- Popular Books Section -->
     <section class="popular-books">

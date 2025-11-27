@@ -86,7 +86,7 @@ $related = fetch_all(
         </ul>
 
         <div class="nav-actions">
-            <a href="login.php" class="btn btn-outline">Login</a>
+            <a href="login.php" class="btn btn-primary">Login</a>
         </div>
     </div>
 </nav>
@@ -147,7 +147,7 @@ $related = fetch_all(
 
                         <a href="../index.php#katalog" class="btn btn-outline">
                             <i class="fas fa-arrow-left"></i>
-                            Kembali ke katalog
+                            Kembali ke beranda
                         </a>
                     </div>
                 </div>
