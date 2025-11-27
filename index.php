@@ -21,7 +21,7 @@
         <div class="container">
             <a href="#beranda" class="logo">
                 <i class="fas fa-book-open"></i>
-                <span>BukuHub</span>
+                <span>PustakaMaya</span>
             </a>
 
             <ul class="nav-menu">
@@ -640,9 +640,10 @@
 
     <footer class="footer">
         <div class="container">
-            <p>&copy; <?php echo date('Y'); ?> BukuHub - Perpustakaan Digital Sekolah</p>
+            <p>&copy; <?php echo date('Y'); ?> PustakaMaya - Perpustakaan Digital Sekolah</p>
         </div>
     </footer>
+
 
 </body>
 </html>

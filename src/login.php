@@ -1,3 +1,55 @@
+<?php
+session_start();
+require_once '../config/koneksi.php';
+
+$error = '';
+$email_input = '';
+
+// Kalau form dikirim
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $email    = trim($_POST['email'] ?? '');
+    $password = $_POST['password'] ?? '';
+    $email_input = $email;
+
+    // Validasi sederhana
+    if ($email === '' || $password === '') {
+        $error = 'Email dan password wajib diisi.';
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $error = 'Format email tidak valid.';
+    } else {
+        // Escape email
+        $email_safe = escape($email);
+
+        // Cari user berdasarkan email
+        $result = query("SELECT * FROM users WHERE email = '$email_safe' LIMIT 1");
+
+        if (mysqli_num_rows($result) === 0) {
+            $error = 'Email tidak ditemukan.';
+        } else {
+            $user = fetch_one($result);
+
+            // Cek password hash
+            if (!password_verify($password, $user['PASSWORD'])) {
+                $error = 'Password salah.';
+            } else {
+                // Login sukses → simpan ke session
+                $_SESSION['user_id']   = $user['id'];
+                $_SESSION['username']  = $user['username'];
+                $_SESSION['email']     = $user['email'];
+                $_SESSION['role']      = $user['ROLE'];
+
+                // Redirect berdasarkan role
+                if ($user['ROLE'] === 'admin') {
+                    header('Location: admin/index.php'); // nanti kamu bisa bikin dashboard admin
+                } else {
+                    header('Location: ../index.php'); // kembali ke beranda
+                }
+                exit;
+            }
+        }
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -19,14 +71,12 @@
 
 </head>
 <body>
-
     <!-- Navbar -->
     <nav class="navbar">
         <div class="container">
-            <!-- naik satu folder ke index.php -->
             <a href="../index.php" class="logo">
                 <i class="fas fa-book-open"></i>
-                <span>BukuHub</span>
+                <span>PustakaMaya</span>
             </a>
             <div class="nav-actions">
                 <a href="../index.php" class="btn btn-outline">Kembali ke Beranda</a>
@@ -36,29 +86,44 @@
 
     <!-- Login Form -->
     <div class="login-container">
-        <h2>Masuk ke BukuHub</h2>
-        <p>Masukkan kredensial kamu untuk melanjutkan</p>
+        <h2>Masuk ke PustakaMaya</h2>
+        <p>Masukkan email dan password kamu untuk melanjutkan</p>
+
+        <?php if (!empty($error)) : ?>
+            <div class="error-message" style="display:block;">
+                <?php echo htmlspecialchars($error); ?>
+            </div>
+        <?php endif; ?>
         
         <form id="loginForm" method="POST">
             <div class="form-group">
-                <label for="email">Email atau Username</label>
-                <input type="text" id="email" name="email" placeholder="Masukkan email atau username" required>
+                <label for="email">Email</label>
+                <input 
+                    type="email" 
+                    id="email" 
+                    name="email" 
+                    placeholder="Masukkan email yang terdaftar"
+                    value="<?php echo htmlspecialchars($email_input); ?>"
+                    required
+                >
             </div>
             
             <div class="form-group">
                 <label for="password">Password</label>
-                <input type="password" id="password" name="password" placeholder="Masukkan password" required>
+                <input 
+                    type="password" 
+                    id="password" 
+                    name="password" 
+                    placeholder="Masukkan password"
+                    required
+                >
             </div>
             
             <button type="submit" class="btn-login">Masuk</button>
-            
-            <div class="error-message" id="error-msg"></div>
-            <div class="success-message" id="success-msg"></div>
         </form>
         
         <div class="login-links">
-            <a href="#">Lupa Password?</a>
-            <!-- register.php juga di folder src, jadi path-nya cukup ini -->
+            <a href="lupa_password.php">Lupa Password?</a>
             <a href="register.php">Belum punya akun? Daftar</a>
         </div>
     </div>
