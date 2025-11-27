@@ -553,7 +553,6 @@
         </div>
     </section>
 
-    <!-- Stats Section -->
     <section class="stats">
         <div class="container">
             <div class="stats-grid">
@@ -639,7 +638,6 @@
         </div>
     </section>
 
-    <!-- Footer (simple) -->
     <footer class="footer">
         <div class="container">
             <p>&copy; <?php echo date('Y'); ?> BukuHub - Perpustakaan Digital Sekolah</p>
