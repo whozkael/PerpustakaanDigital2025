@@ -1,3 +1,11 @@
+<?php
+require_once 'config/koneksi.php';
+
+$buku_rekomendasi = fetch_all(
+    query("SELECT id, judul, penulis, cover FROM buku ORDER BY id DESC LIMIT 10")
+);
+?>
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -27,7 +35,7 @@
             <ul class="nav-menu">
                 <li><a href="#beranda">Beranda</a></li>
                 <li><a href="#katalog">Rekomendasi</a></li>
-                <li><a href="#tentang">Tentang</a></li>
+                <li><a href="#tentang">Aturan</a></li>
             </ul>
 
             <div class="nav-actions">
@@ -48,9 +56,9 @@
                     Platform Perpustakaan Digital #1
                 </div>
 
-                <h1>Temukan Buku Favoritmu di BukuHub</h1>
+                <h1>Temukan Buku Favoritmu di PustakaMaya</h1>
 
-                <p>Akses ribuan koleksi buku pelajaran, fiksi, non-fiksi, dan komik. Belajar jadi lebih seru dengan BukuHub - teman setia pencinta buku!</p>
+                <p>Akses ribuan koleksi buku fiksi, non-fiksi, dan manga. Membaca jadi lebih seru dengan PustakaMaya - teman setia pencinta buku!</p>
 
                 <div class="search-bar">
                     <i class="fas fa-search"></i>
@@ -63,7 +71,7 @@
                         <i class="fas fa-book-open"></i>
                         Jelajahi Katalog
                     </button>
-                    <a href="src/login.php" class="btn btn-outline">Daftar Gratis</a>
+                    <a href="src/register.php" class="btn btn-outline">Daftar Gratis</a>
                 </div>
 
                 <div class="hero-stats">
@@ -120,14 +128,14 @@
                 <div class="book-carousel">
                     <!-- Row 1 -->
                     <div class="carousel-row">
-                        <div class="book-item">
+                        <div class="book-item" data-id="1">
                             <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=300&h=450&fit=crop" alt="Buku 1">
                             <div class="book-overlay">
                                 <h4>Laskar Pelangi</h4>
                                 <p>Andrea Hirata</p>
                             </div>
                         </div>
-                        <div class="book-item">
+                        <div class="book-item" data-id="2">
                             <img src="https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=300&h=450&fit=crop" alt="Buku 2">
                             <div class="book-overlay">
                                 <h4>Bumi Manusia</h4>
@@ -155,7 +163,7 @@
                                 <p>Ahmad Fuadi</p>
                             </div>
                         </div>
-                        <!-- Duplikat untuk seamless loop -->
+                        
                         <div class="book-item">
                             <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=300&h=450&fit=crop" alt="Buku 1">
                             <div class="book-overlay">
@@ -395,7 +403,7 @@
     <section class="features">
         <div class="container">
             <div class="section-header">
-                <h2>Kenapa Pilih BukuHub?</h2>
+                <h2>Kenapa Pilih PustakaMaya?</h2>
                 <p>Perpustakaan modern dengan berbagai kemudahan yang bikin pengalaman membaca jadi lebih menyenangkan</p>
             </div>
 
@@ -577,7 +585,7 @@
         <div class="container">
             <div class="section-header">
                 <h2>Kata Mereka</h2>
-                <p>Pengalaman siswa yang sudah menggunakan BukuHub</p>
+                <p>Pengalaman siswa yang sudah menggunakan PustakaMaya</p>
             </div>
 
             <div class="testimonials-grid">
@@ -643,6 +651,22 @@
             <p>&copy; <?php echo date('Y'); ?> PustakaMaya - Perpustakaan Digital Sekolah</p>
         </div>
     </footer>
+
+<script>
+document.querySelectorAll('.book-item').forEach(function(item) {
+    item.addEventListener('click', function () {
+        const id = this.dataset.id;
+
+        // Kalau book-item ini nggak punya data-id, jangan redirect
+        if (!id) {
+            console.warn('book-item ini belum punya data-id');
+            return;
+        }
+
+        window.location.href = 'src/detail_buku.php?id=' + encodeURIComponent(id);
+    });
+});
+</script>
 
 
 </body>
