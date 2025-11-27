@@ -26,9 +26,8 @@
 
             <ul class="nav-menu">
                 <li><a href="#beranda">Beranda</a></li>
-                <li><a href="#katalog">Katalog</a></li>
+                <li><a href="#katalog">Rekomendasi</a></li>
                 <li><a href="#tentang">Tentang</a></li>
-                <li><a href="#kontak">Kontak</a></li>
             </ul>
 
             <div class="nav-actions">
