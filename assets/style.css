@@ -421,7 +421,7 @@ section {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 40px;
+    margin-bottom: 20px;
 }
 
 .section-top h2 {
@@ -429,119 +429,108 @@ section {
     font-weight: 700;
 }
 
+/* SEARCH BAR di atas grid buku */
+.popular-books .search-bar {
+    background: white;
+    border-radius: 999px;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+    margin-bottom: 16px;
+    max-width: 420px;
+}
+
+.popular-books .search-bar input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 14px;
+}
+
+.popular-books .search-bar i {
+    color: #9ca3af;
+    margin-left: 6px;
+}
+
+/* FILTER KATEGORI */
+.category-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 28px;
+}
+
+.category-filter .btn {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+}
+
+/* GRID BUKU */
 .books-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 24px;
 }
 
+/* Kartu Buku Populer – mirip screenshot */
 .book-card {
-    background: white;
+    position: relative;
     border-radius: 16px;
     overflow: hidden;
+    cursor: pointer;
+    height: 280px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
     transition: all 0.3s;
+    background: #000;
 }
 
-.book-card:hover {
-    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
-}
-
-.book-image {
-    position: relative;
-    height: 200px;
-}
-
-.book-image img {
+.book-card img {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-.book-badge {
+.book-card:hover {
+    transform: translateY(-10px) scale(1.03);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+}
+
+/* overlay selalu kelihatan */
+.book-card .book-overlay {
     position: absolute;
-    bottom: 10px;
-    left: 10px;
-    background: white;
-    padding: 5px 12px;
-    border-radius: 6px;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+    padding: 18px 14px 14px;
+}
+
+.book-card .book-overlay h4 {
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    margin: 6px 0 4px;
+}
+
+.book-card .book-overlay p {
+    color: rgba(255,255,255,0.85);
     font-size: 12px;
 }
 
-.favorite-btn {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    width: 35px;
-    height: 35px;
+/* pill kategori */
+.book-category-pill {
+    display: inline-block;
+    padding: 4px 10px;
+    font-size: 11px;
+    border-radius: 999px;
     background: rgba(255,255,255,0.9);
-    border: none;
-    border-radius: 50%;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.3s;
+    color: #111827;
+    font-weight: 500;
 }
 
-.favorite-btn:hover {
-    background: white;
-    transform: scale(1.1);
-}
-
-.book-info {
-    padding: 20px;
-}
-
-.book-info h3 {
-    font-size: 16px;
-    margin-bottom: 8px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.book-author {
-    font-size: 13px;
-    color: #6b7280;
-    margin-bottom: 15px;
-}
-
-.book-meta {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 15px;
-}
-
-.rating {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-
-.rating i {
-    color: #fbbf24;
-}
-
-.views {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    color: #9ca3af;
-    font-size: 13px;
-}
-
-.book-card .btn {
-    width: 100%;
-    justify-content: center;
-    font-size: 14px;
-}
-
-.btn-disabled {
-    background: #e5e7eb;
-    color: #9ca3af;
-    cursor: not-allowed;
-}
 
 /* Features */
 .features {
@@ -1110,3 +1099,4 @@ footer {
 html {
     scroll-behavior: smooth;
 }
+

@@ -1,10 +1,26 @@
 <?php
 require_once 'config/koneksi.php';
 
+// Ambil 30 buku acak untuk rekomendasi
 $buku_rekomendasi = fetch_all(
-    query("SELECT id, judul, penulis, cover FROM buku ORDER BY id DESC LIMIT 10")
+    query("SELECT id, judul, penulis, cover FROM buku ORDER BY RAND() LIMIT 30")
 );
+
+// Ambil kategori buku
+$kategori_buku = fetch_all(
+    query("SELECT id, nama_kategori FROM kategori_buku")
+);
+
+// Ambil 20 buku per kategori
+$buku_populer = [];
+foreach ($kategori_buku as $kategori) {
+    // Pastikan nama kolom yang menghubungkan buku dengan kategori adalah 'kategori_buku_id'
+    $buku_populer[$kategori['id']] = fetch_all(
+        query("SELECT id, judul, penulis, cover FROM buku WHERE kategori_id = " . $kategori['id'] . " AND is_populer = 1 LIMIT 20")
+    );
+}
 ?>
+
 
 <!DOCTYPE html>
 <html lang="id">
@@ -34,8 +50,8 @@ $buku_rekomendasi = fetch_all(
 
             <ul class="nav-menu">
                 <li><a href="#beranda">Beranda</a></li>
-                <li><a href="#katalog">Rekomendasi</a></li>
-                <li><a href="#tentang">Aturan</a></li>
+                <li><a href="#rekomendasi">Rekomendasi</a></li>
+                <li><a href="#aturan">Aturan</a></li>
             </ul>
 
             <div class="nav-actions">
@@ -47,7 +63,6 @@ $buku_rekomendasi = fetch_all(
         </div>
     </nav>
 
-    <!-- Hero Section -->
     <section class="hero" id="beranda">
         <div class="container">
             <div class="hero-content">
@@ -117,7 +132,7 @@ $buku_rekomendasi = fetch_all(
     </section>
 
     <!-- Rekomendasi Buku Section -->
-<section class="rekomendasi-buku" id="katalog">
+<section class="rekomendasi-buku" id="rekomendasi">
     <div class="container">
         <div class="section-header">
             <h2>Rekomendasi Buku</h2>
@@ -131,11 +146,9 @@ $buku_rekomendasi = fetch_all(
                         <?php foreach ($buku_rekomendasi as $buku): ?>
                             <div class="book-item" data-id="<?php echo $buku['id']; ?>">
                                 <?php
-                                // kalau kamu simpan nama file di kolom cover (misal: laskar.jpg) dan file ada di folder uploads
                                 $cover = 'assets/default-cover.jpg';
                                 if (!empty($buku['cover'])) {
                                     $cover = 'uploads/' . $buku['cover'];
-                                    // kalau di DB kamu simpan URL penuh, cukup: $cover = $buku['cover'];
                                 }
                                 ?>
                                 <img src="<?php echo htmlspecialchars($cover); ?>"
@@ -147,7 +160,6 @@ $buku_rekomendasi = fetch_all(
                             </div>
                         <?php endforeach; ?>
 
-                        <!-- Duplikat untuk efek loop, pakai data yang sama -->
                         <?php foreach ($buku_rekomendasi as $buku): ?>
                             <div class="book-item" data-id="<?php echo $buku['id']; ?>">
                                 <?php
@@ -173,7 +185,6 @@ $buku_rekomendasi = fetch_all(
     </div>
 </section>
 
-
     <!-- Popular Books Section -->
     <section class="popular-books">
         <div class="container">
@@ -185,113 +196,36 @@ $buku_rekomendasi = fetch_all(
                 <button class="btn btn-outline">Lihat Semua</button>
             </div>
 
-            <div class="books-grid">
-                <!-- Book 1 -->
-                <div class="book-card">
-                    <div class="book-image">
-                        <img src="https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=400&h=250&fit=crop" alt="Laskar Pelangi">
-                        <button class="favorite-btn">
-                            <i class="far fa-heart"></i>
-                        </button>
-                        <span class="book-badge">Fiksi</span>
-                    </div>
-                    <div class="book-info">
-                        <h3>Laskar Pelangi</h3>
-                        <p class="book-author">Andrea Hirata</p>
-                        <div class="book-meta">
-                            <div class="rating">
-                                <i class="fas fa-star"></i>
-                                <span>4.8</span>
-                            </div>
-                            <div class="views">
-                                <i class="far fa-eye"></i>
-                                <span>1240</span>
-                            </div>
-                        </div>
-                        <button class="btn btn-primary">Pinjam Buku</button>
-                    </div>
-                </div>
-
-                <!-- Book 2 -->
-                <div class="book-card">
-                    <div class="book-image">
-                        <img src="https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=400&h=250&fit=crop" alt="Bumi Manusia">
-                        <button class="favorite-btn">
-                            <i class="far fa-heart"></i>
-                        </button>
-                        <span class="book-badge">Fiksi Sejarah</span>
-                    </div>
-                    <div class="book-info">
-                        <h3>Bumi Manusia</h3>
-                        <p class="book-author">Pramoedya Ananta Toer</p>
-                        <div class="book-meta">
-                            <div class="rating">
-                                <i class="fas fa-star"></i>
-                                <span>4.9</span>
-                            </div>
-                            <div class="views">
-                                <i class="far fa-eye"></i>
-                                <span>980</span>
-                            </div>
-                        </div>
-                        <button class="btn btn-primary">Pinjam Buku</button>
-                    </div>
-                </div>
-
-                <!-- Book 3 -->
-                <div class="book-card">
-                    <div class="book-image">
-                        <img src="https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=400&h=250&fit=crop" alt="Sang Pemimpi">
-                        <button class="favorite-btn">
-                            <i class="far fa-heart"></i>
-                        </button>
-                        <span class="book-badge">Fiksi</span>
-                    </div>
-                    <div class="book-info">
-                        <h3>Sang Pemimpi</h3>
-                        <p class="book-author">Andrea Hirata</p>
-                        <div class="book-meta">
-                            <div class="rating">
-                                <i class="fas fa-star"></i>
-                                <span>4.7</span>
-                            </div>
-                            <div class="views">
-                                <i class="far fa-eye"></i>
-                                <span>856</span>
-                            </div>
-                        </div>
-                        <button class="btn btn-disabled" disabled>Sedang Dipinjam</button>
-                    </div>
-                </div>
-
-                <!-- Book 4 -->
-                <div class="book-card">
-                    <div class="book-image">
-                        <img src="https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=400&h=250&fit=crop" alt="Ronggeng Dukuh Paruk">
-                        <button class="favorite-btn">
-                            <i class="far fa-heart"></i>
-                        </button>
-                        <span class="book-badge">Fiksi</span>
-                    </div>
-                    <div class="book-info">
-                        <h3>Ronggeng Dukuh Paruk</h3>
-                        <p class="book-author">Ahmad Tohari</p>
-                        <div class="book-meta">
-                            <div class="rating">
-                                <i class="fas fa-star"></i>
-                                <span>4.6</span>
-                            </div>
-                            <div class="views">
-                                <i class="far fa-eye"></i>
-                                <span>734</span>
-                            </div>
-                        </div>
-                        <button class="btn btn-primary">Pinjam Buku</button>
-                    </div>
-                </div>
+            <!-- SEARCH BAR DI SINI -->
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Cari judul buku, penulis, atau kategori...">
+                <button class="btn btn-primary">Cari</button>
             </div>
+
+            <!-- KATEGORI (FILTER) -->
+            <div class="category-filter">
+    <?php foreach ($kategori_buku as $kategori): ?>
+        <button class="btn btn-outline" onclick="filterByCategory(<?php echo $kategori['id']; ?>)">
+            <?php echo htmlspecialchars($kategori['nama_kategori']); ?>
+        </button>
+    <?php endforeach; ?>
+</div>
+
+<div class="books-grid">
+            <?php foreach ($buku_populer as $book): ?>
+                <div class="book-card">
+                    <img src="<?php echo htmlspecialchars($book['cover']); ?>" alt="<?php echo htmlspecialchars($book['judul']); ?>">
+                    <div class="book-overlay">
+                        <h4 class="book-title"><?php echo htmlspecialchars($book['judul']); ?></h4>
+                        <p class="book-author"><?php echo htmlspecialchars($book['penulis']); ?></p>
+                    </div>
+                </div>
+            <?php endforeach; ?>
         </div>
+
     </section>
+
 
     <!-- Features Section -->
     <section class="features">
@@ -402,7 +336,7 @@ $buku_rekomendasi = fetch_all(
     </section>
 
     <!-- Rules Section -->
-    <section class="rules" id="tentang">
+    <section class="rules" id="aturan">
         <div class="container">
             <div class="rules-image">
                 <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=800&h=600&fit=crop" alt="Perpustakaan">
@@ -551,7 +485,6 @@ document.querySelectorAll('.book-item').forEach(function(item) {
     item.addEventListener('click', function () {
         const id = this.dataset.id;
 
-        // Kalau book-item ini nggak punya data-id, jangan redirect
         if (!id) {
             console.warn('book-item ini belum punya data-id');
             return;
@@ -560,8 +493,38 @@ document.querySelectorAll('.book-item').forEach(function(item) {
         window.location.href = 'src/detail_buku.php?id=' + encodeURIComponent(id);
     });
 });
-</script>
 
+function filterByCategory(categoryId) {
+    fetch('src/ambil_buku_kategori.php?category_id=' + categoryId)
+        .then(response => response.json())
+        .then(data => {
+            console.log(data); // Cek data yang diterima
+            let booksContainer = document.querySelector('.books-grid');
+            booksContainer.innerHTML = '';  // Bersihkan buku yang ada sebelumnya
+
+            // Tambahkan buku berdasarkan kategori
+            data.forEach(book => {
+                let bookItem = document.createElement('div');
+                bookItem.classList.add('book-card');
+
+                bookItem.innerHTML = `
+                    <img src="${book.cover}" alt="${book.judul}">
+                    <div class="book-overlay">
+                        <h4>${book.judul}</h4>
+                        <p>${book.penulis}</p>
+                    </div>
+                `;
+
+                booksContainer.appendChild(bookItem);
+            });
+        })
+        .catch(error => console.error('Error:', error));
+}
+
+window.onload = function() {
+    filterByCategory(12);
+}
+</script>
 
 </body>
 </html>
