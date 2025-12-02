@@ -213,14 +213,22 @@ foreach ($kategori_buku as $kategori) {
 </div>
 
 <div class="books-grid">
-            <?php foreach ($buku_populer as $book): ?>
-                <div class="book-card">
-                    <img src="<?php echo htmlspecialchars($book['cover']); ?>" alt="<?php echo htmlspecialchars($book['judul']); ?>">
-                    <div class="book-overlay">
-                        <h4 class="book-title"><?php echo htmlspecialchars($book['judul']); ?></h4>
-                        <p class="book-author"><?php echo htmlspecialchars($book['penulis']); ?></p>
+            <?php foreach ($buku_populer as $kategori_id => $books): ?>
+                <?php foreach ($books as $book): ?>
+                    <div class="book-card" data-id="<?php echo $book['id']; ?>">
+                        <?php
+                        $cover = 'assets/default-cover.jpg';
+                        if (!empty($book['cover'])) {
+                            $cover = 'uploads/' . $book['cover'];
+                        }
+                        ?>
+                        <img src="<?php echo htmlspecialchars($cover); ?>" alt="<?php echo htmlspecialchars($book['judul']); ?>">
+                        <div class="book-overlay">
+                            <h4><?php echo htmlspecialchars($book['judul']); ?></h4>
+                            <p><?php echo htmlspecialchars($book['penulis']); ?></p>
+                        </div>
                     </div>
-                </div>
+                <?php endforeach; ?>
             <?php endforeach; ?>
         </div>
 
@@ -481,12 +489,12 @@ foreach ($kategori_buku as $kategori) {
     </footer>
 
 <script>
-document.querySelectorAll('.book-item').forEach(function(item) {
+document.querySelectorAll('.book-item, .book-card, .book-overlay').forEach(function(item) {
     item.addEventListener('click', function () {
-        const id = this.dataset.id;
+        const id = this.dataset.id || this.parentElement.dataset.id;
 
         if (!id) {
-            console.warn('book-item ini belum punya data-id');
+            console.warn('book-item atau book-card ini belum punya data-id');
             return;
         }
 
@@ -507,13 +515,29 @@ function filterByCategory(categoryId) {
                 let bookItem = document.createElement('div');
                 bookItem.classList.add('book-card');
 
+                let cover = 'assets/default-cover.jpg';
+                if (book.cover) {
+                    cover = 'uploads/' + book.cover;
+                }
+
+                bookItem.setAttribute('data-id', book.id);
                 bookItem.innerHTML = `
-                    <img src="${book.cover}" alt="${book.judul}">
+                    <img src="${cover}" alt="${book.judul}">
                     <div class="book-overlay">
                         <h4>${book.judul}</h4>
                         <p>${book.penulis}</p>
                     </div>
                 `;
+
+                // Tambahkan event listener untuk klik
+                bookItem.addEventListener('click', function () {
+                    const id = this.dataset.id;
+                    if (!id) {
+                        console.warn('book-card ini belum punya data-id');
+                        return;
+                    }
+                    window.location.href = 'src/detail_buku.php?id=' + encodeURIComponent(id);
+                });
 
                 booksContainer.appendChild(bookItem);
             });

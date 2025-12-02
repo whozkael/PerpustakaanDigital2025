@@ -1,17 +1,14 @@
 <?php
 include('../config/koneksi.php');
 
-// Mengambil data buku terbaru
 $query = "SELECT id, judul, penulis, kategori, status, added_date FROM buku ORDER BY added_date DESC LIMIT 5";
 $result = query($query);
 $buku_terbaru = fetch_all($result);
 
-// Menghitung jumlah buku
 $query_count = "SELECT COUNT(*) AS total_buku FROM buku";
 $result_count = query($query_count);
 $total_buku = mysqli_fetch_assoc($result_count)['total_buku'];
 
-// Menutup koneksi
 mysqli_close($conn);
 ?>
 
@@ -22,17 +19,17 @@ mysqli_close($conn);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Admin - Perpustakaan Digital</title>
     <link rel="stylesheet" href="style.css">
-    <!-- Bisa menambahkan library CSS seperti Bootstrap atau lainnya jika diperlukan -->
+
 </head>
 <body>
     <div class="dashboard">
         <div class="sidebar">
             <h2>Admin Dashboard</h2>
             <ul>
-                <li><a href="#">Dashboard</a></li>
-                <li><a href="#">Buku</a></li>
-                <li><a href="#">Kategori</a></li>
-                <li><a href="#">Pengaturan</a></li>
+                <li><a href="index.php">Dashboard</a></li>
+                <li><a href="buku.php">Buku</a></li>
+                <li><a href="kategori.php">Kategori</a></li>
+                <li><a href="pengaturan.php">Pengaturan</a></li>
             </ul>
         </div>
 

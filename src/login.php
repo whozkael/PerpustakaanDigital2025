@@ -28,23 +28,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $user = fetch_one($result);
 
-            // Cek password hash
-            if (!password_verify($password, $user['PASSWORD'])) {
+            // Cek password hash - sesuai schema database
+            $password_hash = $user['password'];
+
+            if (!$password_hash || !password_verify($password, $password_hash)) {
                 $error = 'Password salah.';
             } else {
                 // Login sukses → simpan ke session
                 $_SESSION['user_id']   = $user['id'];
                 $_SESSION['username']  = $user['username'];
                 $_SESSION['email']     = $user['email'];
-                $_SESSION['role']      = $user['ROLE'];
+                $_SESSION['role']      = $user['role'];
+
+                // Debug: tampilkan role untuk memastikan
+                echo "<script>console.log('User Role: " . ($user['ROLE'] ?? $user['role'] ?? 'unknown') . "');</script>";
 
                 // Redirect berdasarkan role
-                if ($user['ROLE'] === 'admin') {
-                    header('Location: admin/index.php'); // nanti kamu bisa bikin dashboard admin
+                if (strtolower($_SESSION['role']) === 'admin') {
+                    header('Location: ../admin/index.php');
+                    exit;
                 } else {
-                    header('Location: ../index.php'); // kembali ke beranda
+                    header('Location: ../index.php');
+                    exit;
                 }
-                exit;
             }
         }
     }
