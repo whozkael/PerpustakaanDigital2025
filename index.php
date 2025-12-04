@@ -151,7 +151,11 @@ foreach ($kategori_buku as $kategori) {
                                 <?php
                                 $cover = 'assets/default-cover.jpg';
                                 if (!empty($buku['cover'])) {
-                                    $cover = 'assets/img/' . $buku['cover'];
+                                    if (filter_var($buku['cover'], FILTER_VALIDATE_URL)) {
+                                        $cover = $buku['cover'];
+                                    } else {
+                                        $cover = 'assets/img/' . $buku['cover'];
+                                    }
                                 }
                                 ?>
                                 <img src="<?php echo htmlspecialchars($cover); ?>"
@@ -168,7 +172,11 @@ foreach ($kategori_buku as $kategori) {
                                 <?php
                                 $cover = 'assets/default-cover.jpg';
                                 if (!empty($buku['cover'])) {
-                                    $cover = 'assets/img/' . $buku['cover'];
+                                    if (filter_var($buku['cover'], FILTER_VALIDATE_URL)) {
+                                        $cover = $buku['cover'];
+                                    } else {
+                                        $cover = 'assets/img/' . $buku['cover'];
+                                    }
                                 }
                                 ?>
                                 <img src="<?php echo htmlspecialchars($cover); ?>"
@@ -191,7 +199,11 @@ foreach ($kategori_buku as $kategori) {
                                 <?php
                                 $cover = 'assets/default-cover.jpg';
                                 if (!empty($buku['cover'])) {
-                                    $cover = 'assets/img/' . $buku['cover'];
+                                    if (filter_var($buku['cover'], FILTER_VALIDATE_URL)) {
+                                        $cover = $buku['cover'];
+                                    } else {
+                                        $cover = 'assets/img/' . $buku['cover'];
+                                    }
                                 }
                                 ?>
                                 <img src="<?php echo htmlspecialchars($cover); ?>"
@@ -207,7 +219,11 @@ foreach ($kategori_buku as $kategori) {
                                 <?php
                                 $cover = 'assets/default-cover.jpg';
                                 if (!empty($buku['cover'])) {
-                                    $cover = 'assets/img/' . $buku['cover'];
+                                    if (filter_var($buku['cover'], FILTER_VALIDATE_URL)) {
+                                        $cover = $buku['cover'];
+                                    } else {
+                                        $cover = 'assets/img/' . $buku['cover'];
+                                    }
                                 }
                                 ?>
                                 <img src="<?php echo htmlspecialchars($cover); ?>"
@@ -267,7 +283,12 @@ foreach ($kategori_buku as $kategori) {
                         <?php
                         $cover = 'assets/default-cover.jpg';
                         if (!empty($book['cover'])) {
-                            $cover = 'assets/img/' . $book['cover'];
+                            // Cek apakah cover adalah URL atau path lokal
+                            if (filter_var($book['cover'], FILTER_VALIDATE_URL)) {
+                                $cover = $book['cover'];
+                            } else {
+                                $cover = 'assets/img/' . $book['cover'];
+                            }
                         }
                         ?>
                         <img src="<?php echo htmlspecialchars($cover); ?>" alt="<?php echo htmlspecialchars($book['judul']); ?>">
@@ -559,7 +580,12 @@ function filterByCategory(categoryId) {
 
                 let cover = 'assets/default-cover.jpg';
                 if (book.cover) {
-                    cover = 'assets/img/' + book.cover;
+                    // Cek apakah cover adalah URL atau path lokal
+                    if (book.cover.startsWith('http://') || book.cover.startsWith('https://')) {
+                        cover = book.cover;
+                    } else {
+                        cover = 'assets/img/' + book.cover;
+                    }
                 }
 
                 bookItem.setAttribute('data-id', book.id);

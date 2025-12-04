@@ -114,7 +114,11 @@ $show_success = isset($_GET['success']) && $_GET['success'] == '1';
                                 <?php
                                     $cover = '../assets/default-cover.jpg';
                                     if (!empty($pinjam['cover'])) {
-                                        $cover = '../assets/img/' . $pinjam['cover'];
+                                        if (filter_var($pinjam['cover'], FILTER_VALIDATE_URL)) {
+                                            $cover = $pinjam['cover'];
+                                        } else {
+                                            $cover = '../assets/img/' . $pinjam['cover'];
+                                        }
                                     }
                                 ?>
                                 <img src="<?php echo htmlspecialchars($cover); ?>" alt="<?php echo htmlspecialchars($pinjam['judul']); ?>">

@@ -210,7 +210,15 @@ if (isset($_GET['action']) && $_GET['action'] === 'edit' && isset($_GET['id'])) 
                                 <td><?php echo $book['id']; ?></td>
                                 <td>
                                     <?php if (!empty($book['cover'])): ?>
-                                        <img src="../assets/img/<?php echo htmlspecialchars($book['cover']); ?>" alt="Cover" style="width: 50px; height: 70px; object-fit: cover;">
+                                        <?php
+                                        // Cek apakah cover adalah URL atau path lokal
+                                        if (filter_var($book['cover'], FILTER_VALIDATE_URL)) {
+                                            $coverSrc = $book['cover'];
+                                        } else {
+                                            $coverSrc = '../assets/img/' . $book['cover'];
+                                        }
+                                        ?>
+                                        <img src="<?php echo htmlspecialchars($coverSrc); ?>" alt="Cover" style="width: 50px; height: 70px; object-fit: cover;">
                                     <?php else: ?>
                                         <span style="color: #999;">No Cover</span>
                                     <?php endif; ?>
@@ -432,7 +440,15 @@ if (isset($_GET['action']) && $_GET['action'] === 'edit' && isset($_GET['id'])) 
                 document.getElementById('is_populer').checked = <?php echo ($edit_book['is_populer'] == 1) ? 'true' : 'false'; ?>;
                 document.getElementById('coverLama').value = '<?php echo addslashes($edit_book['cover']); ?>';
                 if ('<?php echo $edit_book['cover']; ?>') {
-                    document.getElementById('currentCover').innerHTML = '<img src="../assets/img/<?php echo htmlspecialchars($edit_book['cover']); ?>" alt="Current Cover" style="width: 100px; height: 140px; object-fit: cover; margin-top: 10px;">';
+                    <?php
+                    // Cek apakah cover adalah URL atau path lokal
+                    if (filter_var($edit_book['cover'], FILTER_VALIDATE_URL)) {
+                        $editCoverSrc = $edit_book['cover'];
+                    } else {
+                        $editCoverSrc = '../assets/img/' . $edit_book['cover'];
+                    }
+                    ?>
+                    document.getElementById('currentCover').innerHTML = '<img src="<?php echo htmlspecialchars($editCoverSrc); ?>" alt="Current Cover" style="width: 100px; height: 140px; object-fit: cover; margin-top: 10px;">';
                 }
                 document.getElementById('bookModal').style.display = 'block';
             <?php endif; ?>
@@ -468,7 +484,12 @@ if (isset($_GET['action']) && $_GET['action'] === 'edit' && isset($_GET['id'])) 
                 document.getElementById('is_populer').checked = data.is_populer == 1;
                 document.getElementById('coverLama').value = data.cover;
                 if (data.cover) {
-                    document.getElementById('currentCover').innerHTML = '<img src="../assets/img/' + data.cover + '" alt="Current Cover" style="width: 100px; height: 140px; object-fit: cover; margin-top: 10px;">';
+                    // Cek apakah cover adalah URL atau path lokal
+                    let coverSrc = data.cover;
+                    if (!coverSrc.startsWith('http://') && !coverSrc.startsWith('https://')) {
+                        coverSrc = '../assets/img/' + data.cover;
+                    }
+                    document.getElementById('currentCover').innerHTML = '<img src="' + coverSrc + '" alt="Current Cover" style="width: 100px; height: 140px; object-fit: cover; margin-top: 10px;">';
                 } else {
                     document.getElementById('currentCover').innerHTML = '';
                 }

@@ -28,7 +28,11 @@ $buku = fetch_one($result);
 
 $coverPath = '../assets/default-cover.jpg';
 if (!empty($buku['cover'])) {
-    $coverPath = '../assets/img/' . $buku['cover'];
+    if (filter_var($buku['cover'], FILTER_VALIDATE_URL)) {
+        $coverPath = $buku['cover'];
+    } else {
+        $coverPath = '../assets/img/' . $buku['cover'];
+    }
 }
 
 $related = fetch_all(
@@ -206,7 +210,12 @@ $related = fetch_all(
                         <?php
                         $relCover = '../assets/default-cover.jpg';
                         if (!empty($r['cover'])) {
-                            $relCover = '../assets/img/' . $r['cover'];
+                            // Cek apakah cover adalah URL atau path lokal
+                            if (filter_var($r['cover'], FILTER_VALIDATE_URL)) {
+                                $relCover = $r['cover'];
+                            } else {
+                                $relCover = '../assets/img/' . $r['cover'];
+                            }
                         }
                         ?>
                         <li class="related-item"
