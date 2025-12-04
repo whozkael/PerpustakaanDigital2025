@@ -285,20 +285,6 @@ PustakaMaya didesain dengan pendekatan mobile-first, sehingga tampilan akan otom
 
 ---
 
-## 📈 Roadmap & Future Updates
-
-Fitur yang akan dikembangkan di versi mendatang:
-- [ ] Sistem notifikasi email
-- [ ] Export laporan PDF
-- [ ] Barcode scanner untuk buku
-- [ ] Rating dan review buku
-- [ ] Wishlist buku favorit
-- [ ] Rekomendasi buku berbasis AI
-- [ ] Integrasi payment gateway untuk denda
-- [ ] Mobile app (Android & iOS)
-
----
-
 ## 📝 Lisensi
 
 Project ini dikembangkan untuk keperluan edukasi dan dapat digunakan secara bebas dengan tetap mencantumkan credit kepada pembuat.
