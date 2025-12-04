@@ -111,7 +111,7 @@ Sebelum menjalankan aplikasi, pastikan kamu sudah menginstall:
 #### 1️⃣ Clone atau Download Project
 ```bash
 # Clone repository (jika menggunakan Git)
-git clone [URL_REPOSITORY]
+git clone https://github.com/whozkael/PerpustakaanDigital2025.git
 
 # Atau download ZIP dan extract ke folder web server
 # Contoh: C:/xampp/htdocs/ atau C:/laragon/www/
@@ -127,59 +127,8 @@ git clone [URL_REPOSITORY]
 #### 3️⃣ Import Struktur Database
 1. Pilih database `perpustakaan_digital` yang baru dibuat
 2. Klik tab **"Import"**
-3. Klik **"Choose File"** dan pilih file SQL (jika ada)
-4. Atau buat tabel manual dengan struktur berikut:
-
-```sql
--- Tabel users
-CREATE TABLE users (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    username VARCHAR(50) UNIQUE NOT NULL,
-    PASSWORD VARCHAR(255) NOT NULL,
-    ROLE ENUM('admin', 'peminjam') NOT NULL DEFAULT 'peminjam',
-    nama_lengkap VARCHAR(100),
-    email VARCHAR(100) UNIQUE NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
--- Tabel kategori_buku
-CREATE TABLE kategori_buku (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    nama_kategori VARCHAR(50) NOT NULL,
-    deskripsi TEXT
-);
-
--- Tabel buku
-CREATE TABLE buku (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    judul VARCHAR(200) NOT NULL,
-    penulis VARCHAR(100),
-    penerbit VARCHAR(100),
-    tahun_terbit YEAR,
-    isbn VARCHAR(20),
-    kategori_id INT,
-    jumlah_halaman INT,
-    stok INT DEFAULT 0,
-    sinopsis TEXT,
-    cover_image VARCHAR(255),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (kategori_id) REFERENCES kategori_buku(id) ON DELETE SET NULL
-);
-
--- Tabel peminjaman
-CREATE TABLE peminjaman (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL,
-    buku_id INT NOT NULL,
-    tanggal_pinjam DATE NOT NULL,
-    waktu_pinjam TIME NOT NULL,
-    tanggal_kembali DATE NOT NULL,
-    status ENUM('dipinjam', 'dikembalikan') DEFAULT 'dipinjam',
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (buku_id) REFERENCES buku(id) ON DELETE CASCADE
-);
-```
+3. Klik **"Choose File"** dan pilih file SQL yang tersedia di repository
+4. Klik **"Go"** untuk mengimport seluruh struktur database dan data awal
 
 #### 4️⃣ Konfigurasi Database
 1. Buka file `config/koneksi.php`
@@ -196,18 +145,6 @@ $db   = 'perpustakaan_digital';  // Nama database
 Jalankan script `admin/create_admin.php` di browser untuk membuat akun admin pertama:
 ```
 http://localhost/PerpustakaanDigital/admin/create_admin.php
-```
-
-Atau insert manual via SQL:
-```sql
-INSERT INTO users (username, PASSWORD, ROLE, nama_lengkap, email) 
-VALUES (
-    'admin', 
-    '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', -- password: password
-    'admin',
-    'Administrator',
-    'admin@pustakamaya.com'
-);
 ```
 
 #### 6️⃣ Jalankan Aplikasi
@@ -248,39 +185,6 @@ Aplikasi ini mengimplementasikan beberapa fitur keamanan:
 - ✅ SQL injection prevention dengan escape functions
 - ✅ Validasi input di sisi server dan client
 - ✅ Pemisahan login admin dan user
-
----
-
-## 📱 Fitur Responsif
-
-PustakaMaya didesain dengan pendekatan mobile-first, sehingga tampilan akan otomatis menyesuaikan dengan berbagai ukuran layar:
-- 📱 Mobile (< 480px)
-- 📱 Tablet (480px - 768px)
-- 💻 Desktop (> 768px)
-
----
-
-## 🐛 Troubleshooting
-
-### Database connection failed
-- Pastikan MySQL/MariaDB sudah running
-- Cek konfigurasi di `config/koneksi.php`
-- Pastikan nama database sudah benar
-
-### Halaman blank/error 500
-- Cek PHP error log
-- Pastikan semua extension PHP sudah aktif (mysqli, session)
-- Cek permission folder (read/write access)
-
-### CSS/JavaScript tidak load
-- Clear browser cache (Ctrl + Shift + Delete)
-- Hard refresh (Ctrl + F5)
-- Cek path file di HTML
-
-### Upload cover buku gagal
-- Pastikan folder `assets/img/cover/` ada dan writable
-- Cek permission folder (755 atau 777)
-- Cek max upload size di `php.ini`
 
 ---
 
