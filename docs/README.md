@@ -7,7 +7,6 @@ Selamat datang di **PustakaMaya**, sistem perpustakaan digital modern yang memud
 Proyek ini dikembangkan oleh tim yang berdedikasi untuk menciptakan solusi perpustakaan digital yang efisien:
 
 **Fullstack = Ni Komang Ayu Citra Lestari**
-**NIM       = 2505551142**
 
 ---
 
