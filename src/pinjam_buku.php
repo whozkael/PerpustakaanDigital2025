@@ -2,13 +2,19 @@
 session_start();
 require_once '../config/koneksi.php';
 
-// Cek apakah user sudah login
 if (!isset($_SESSION['user_id'])) {
-    header('Location: login.php');
+    $redirect = isset($_GET['id']) ? 'detail_buku.php?id=' . (int)$_GET['id'] : 'index.php';
+    header('Location: login.php?redirect=' . urlencode($redirect));
     exit;
 }
 
-// Cek apakah ada parameter id buku
+$user_role = $_SESSION['role'] ?? $_SESSION['ROLE'] ?? '';
+if (strtolower($user_role) === 'admin') {
+    $_SESSION['borrow_error'] = 'Admin tidak dapat meminjam buku. Silakan login sebagai user.';
+    header('Location: detail_buku.php?id=' . (int)$_GET['id']);
+    exit;
+}
+
 if (!isset($_GET['id'])) {
     die('Buku tidak ditemukan.');
 }
@@ -20,7 +26,6 @@ if ($id_buku <= 0) {
     die('ID buku tidak valid.');
 }
 
-// Ambil data buku
 $sql_buku = "SELECT id, judul, stok FROM buku WHERE id = $id_buku LIMIT 1";
 $result_buku = query($sql_buku);
 
@@ -30,12 +35,10 @@ if (mysqli_num_rows($result_buku) === 0) {
 
 $buku = fetch_one($result_buku);
 
-// Cek apakah stok tersedia
 if ($buku['stok'] <= 0) {
     $success = false;
     $error = 'Maaf, stok buku ini sudah habis.';
 } else {
-    // Cek apakah user sudah meminjam buku ini dan belum dikembalikan
     $sql_cek_pinjam = "
         SELECT id FROM peminjaman
         WHERE user_id = $user_id AND buku_id = $id_buku AND status = 'dipinjam'
@@ -47,33 +50,29 @@ if ($buku['stok'] <= 0) {
         $success = false;
         $error = 'Anda sudah meminjam buku ini dan belum mengembalikannya.';
     } else {
-        // Proses peminjaman
-        $tanggal_pinjam = date('Y-m-d H:i:s');
-        $tanggal_kembali = date('Y-m-d H:i:s', strtotime('+7 days')); // 7 hari dari sekarang
+        $tanggal_pinjam = date('Y-m-d');
+        $waktu_pinjam = date('H:i:s');
+        $tanggal_kembali = date('Y-m-d', strtotime('+7 days'));
 
-        // Insert ke tabel peminjaman
         $sql_pinjam = "
-            INSERT INTO peminjaman (user_id, buku_id, tanggal_pinjam, tanggal_kembali, status)
-            VALUES ($user_id, $id_buku, '$tanggal_pinjam', '$tanggal_kembali', 'dipinjam')
+            INSERT INTO peminjaman (user_id, buku_id, tanggal_pinjam, waktu_pinjam, tanggal_kembali, status)
+            VALUES ($user_id, $id_buku, '$tanggal_pinjam', '$waktu_pinjam', '$tanggal_kembali', 'dipinjam')
         ";
 
         if (query($sql_pinjam)) {
             $id_peminjaman = mysqli_insert_id($conn);
 
-            // Kurangi stok buku
             $stok_baru = $buku['stok'] - 1;
             $sql_update_stok = "UPDATE buku SET stok = $stok_baru WHERE id = $id_buku";
             query($sql_update_stok);
 
-            // Catat aktivitas ke log_aktivitas
-            $aktivitas = "Memipinjam buku: " . $buku['judul'];
+            $aktivitas = addslashes("Meminjam buku: " . $buku['judul']);
             $sql_log = "
                 INSERT INTO log_aktivitas (user_id, aktivitas, tanggal)
-                VALUES ($user_id, '$aktivitas', '$tanggal_pinjam')
+                VALUES ($user_id, '$aktivitas', NOW())
             ";
-            query($sql_log);
+            @query($sql_log);
 
-            // Set success flag
             $success = true;
         } else {
             $success = false;
@@ -90,21 +89,14 @@ if ($buku['stok'] <= 0) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Proses Peminjaman - PustakaMaya</title>
 
-    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- CSS Utama -->
     <link rel="stylesheet" href="../assets/style.css">
-
-    <!-- CSS Peminjaman -->
     <link rel="stylesheet" href="../assets/peminjaman.css">
 </head>
 <body>
 
-<!-- Navbar -->
 <nav class="navbar">
     <div class="container">
         <a href="../index.php" class="logo">
@@ -126,12 +118,10 @@ if ($buku['stok'] <= 0) {
     </div>
 </nav>
 
-<!-- Peminjaman Section -->
 <section class="peminjaman-section">
     <div class="container">
         <div class="peminjaman-container">
             <?php if ($success): ?>
-                <!-- Success State -->
                 <div class="peminjaman-result success">
                     <div class="result-icon">
                         <i class="fas fa-check-circle"></i>
@@ -175,7 +165,6 @@ if ($buku['stok'] <= 0) {
                     </div>
                 </div>
             <?php else: ?>
-                <!-- Error State -->
                 <div class="peminjaman-result error">
                     <div class="result-icon">
                         <i class="fas fa-times-circle"></i>

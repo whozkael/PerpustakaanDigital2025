@@ -1,20 +1,19 @@
 <?php
+session_start();
 require_once 'config/koneksi.php';
 
-// Ambil 30 buku acak untuk rekomendasi
+$user_role = isset($_SESSION['role']) ? strtolower($_SESSION['role']) : (isset($_SESSION['ROLE']) ? strtolower($_SESSION['ROLE']) : '');
+
 $buku_rekomendasi = fetch_all(
     query("SELECT id, judul, penulis, cover FROM buku ORDER BY RAND() LIMIT 30")
 );
 
-// Ambil kategori buku
 $kategori_buku = fetch_all(
     query("SELECT id, nama_kategori FROM kategori_buku")
 );
 
-// Ambil 20 buku per kategori
 $buku_populer = [];
 foreach ($kategori_buku as $kategori) {
-    // Pastikan nama kolom yang menghubungkan buku dengan kategori adalah 'kategori_buku_id'
     $buku_populer[$kategori['id']] = fetch_all(
         query("SELECT id, judul, penulis, cover FROM buku WHERE kategori_id = " . $kategori['id'] . " AND is_populer = 1 LIMIT 20")
     );
@@ -28,19 +27,12 @@ foreach ($kategori_buku as $kategori) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PustakaMaya - Perpustakaan Sekolah Digital</title>
-    
-    <!-- Font Awesome untuk Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <!-- CSS -->
-    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="assets/style.css?v=<?php echo time(); ?>">
 </head>
 <body>
 
-    <!-- Navbar -->
     <nav class="navbar">
         <div class="container">
             <a href="#beranda" class="logo">
@@ -52,10 +44,26 @@ foreach ($kategori_buku as $kategori) {
                 <li><a href="#beranda">Beranda</a></li>
                 <li><a href="#rekomendasi">Rekomendasi</a></li>
                 <li><a href="#aturan">Aturan</a></li>
+                <?php if (isset($_SESSION['user_id']) && $user_role !== 'admin'): ?>
+                    <li><a href="src/dashboard_user.php">Dashboard</a></li>
+                <?php endif; ?>
             </ul>
 
             <div class="nav-actions">
-                <a href="src/login.php" class="btn btn-primary">Login</a>
+                <?php if (isset($_SESSION['user_id']) && $user_role !== 'admin'): ?>
+                    <div class="user-welcome">
+                        <i class="fas fa-user-circle"></i>
+                        <span>Selamat Datang, <?php echo htmlspecialchars($_SESSION['username']); ?></span>
+                    </div>
+                    <a href="src/logout.php" class="btn btn-outline">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                <?php else: ?>
+                    <a href="src/login.php" class="btn btn-primary">Login</a>
+                    <a href="admin/login_admin.php" class="btn btn-outline admin-login-btn">
+                        <i class="fas fa-shield-alt"></i> Admin
+                    </a>
+                <?php endif; ?>
                 <button class="menu-toggle">
                     <i class="fas fa-bars"></i>
                 </button>
@@ -75,18 +83,14 @@ foreach ($kategori_buku as $kategori) {
 
                 <p>Akses ribuan koleksi buku fiksi, non-fiksi, dan manga. Membaca jadi lebih seru dengan PustakaMaya - teman setia pencinta buku!</p>
 
-                <div class="search-bar">
-                    <i class="fas fa-search"></i>
-                    <input type="text" placeholder="Cari judul buku, penulis, atau kategori...">
-                    <button class="btn btn-primary">Cari</button>
-                </div>
-
                 <div class="hero-buttons">
-                    <button class="btn btn-primary">
-                        <i class="fas fa-book-open"></i>
-                        Jelajahi Katalog
-                    </button>
-                    <a href="src/register.php" class="btn btn-outline">Daftar Gratis</a>
+                    <a href="#popular" class="btn btn-primary">
+                        <i class="fas fa-th-large"></i>
+                        Jelajahi Kategori
+                    </a>
+                    <?php if (!isset($_SESSION['user_id'])): ?>
+                        <a href="src/register.php" class="btn btn-outline">Daftar Gratis</a>
+                    <?php endif; ?>
                 </div>
 
                 <div class="hero-stats">
@@ -131,7 +135,6 @@ foreach ($kategori_buku as $kategori) {
         </div>
     </section>
 
-    <!-- Rekomendasi Buku Section -->
 <section class="rekomendasi-buku" id="rekomendasi">
     <div class="container">
         <div class="section-header">
@@ -140,15 +143,15 @@ foreach ($kategori_buku as $kategori) {
         </div>
 
         <div class="book-carousel-wrapper">
-            <div class="book-carousel">
-                <div class="carousel-row">
+            <div class="book-carousel carousel-right">
+                <div class="carousel-track">
                     <?php if (!empty($buku_rekomendasi)): ?>
                         <?php foreach ($buku_rekomendasi as $buku): ?>
                             <div class="book-item" data-id="<?php echo $buku['id']; ?>">
                                 <?php
                                 $cover = 'assets/default-cover.jpg';
                                 if (!empty($buku['cover'])) {
-                                    $cover = 'uploads/' . $buku['cover'];
+                                    $cover = 'assets/img/' . $buku['cover'];
                                 }
                                 ?>
                                 <img src="<?php echo htmlspecialchars($cover); ?>"
@@ -159,13 +162,52 @@ foreach ($kategori_buku as $kategori) {
                                 </div>
                             </div>
                         <?php endforeach; ?>
-
+                        <!-- Duplicate untuk infinite scroll -->
                         <?php foreach ($buku_rekomendasi as $buku): ?>
                             <div class="book-item" data-id="<?php echo $buku['id']; ?>">
                                 <?php
                                 $cover = 'assets/default-cover.jpg';
                                 if (!empty($buku['cover'])) {
-                                    $cover = 'uploads/' . $buku['cover'];
+                                    $cover = 'assets/img/' . $buku['cover'];
+                                }
+                                ?>
+                                <img src="<?php echo htmlspecialchars($cover); ?>"
+                                    alt="<?php echo htmlspecialchars($buku['judul']); ?>">
+                                <div class="book-overlay">
+                                    <h4><?php echo htmlspecialchars($buku['judul']); ?></h4>
+                                    <p><?php echo htmlspecialchars($buku['penulis']); ?></p>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </div>
+            </div>
+
+            <div class="book-carousel carousel-left">
+                <div class="carousel-track">
+                    <?php if (!empty($buku_rekomendasi)): ?>
+                        <?php foreach ($buku_rekomendasi as $buku): ?>
+                            <div class="book-item" data-id="<?php echo $buku['id']; ?>">
+                                <?php
+                                $cover = 'assets/default-cover.jpg';
+                                if (!empty($buku['cover'])) {
+                                    $cover = 'assets/img/' . $buku['cover'];
+                                }
+                                ?>
+                                <img src="<?php echo htmlspecialchars($cover); ?>"
+                                    alt="<?php echo htmlspecialchars($buku['judul']); ?>">
+                                <div class="book-overlay">
+                                    <h4><?php echo htmlspecialchars($buku['judul']); ?></h4>
+                                    <p><?php echo htmlspecialchars($buku['penulis']); ?></p>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                        <?php foreach ($buku_rekomendasi as $buku): ?>
+                            <div class="book-item" data-id="<?php echo $buku['id']; ?>">
+                                <?php
+                                $cover = 'assets/default-cover.jpg';
+                                if (!empty($buku['cover'])) {
+                                    $cover = 'assets/img/' . $buku['cover'];
                                 }
                                 ?>
                                 <img src="<?php echo htmlspecialchars($cover); ?>"
@@ -185,41 +227,47 @@ foreach ($kategori_buku as $kategori) {
     </div>
 </section>
 
-    <!-- Popular Books Section -->
-    <section class="popular-books">
+    <section class="popular-books" id="popular">
         <div class="container">
             <div class="section-top">
                 <div>
                     <h2>Buku Populer</h2>
                     <p style="color: #6b7280;">Buku yang paling banyak dibaca bulan ini</p>
                 </div>
-                <button class="btn btn-outline">Lihat Semua</button>
             </div>
 
-            <!-- SEARCH BAR DI SINI -->
-            <div class="search-bar">
+            <div class="popular-search-bar">
                 <i class="fas fa-search"></i>
-                <input type="text" placeholder="Cari judul buku, penulis, atau kategori...">
-                <button class="btn btn-primary">Cari</button>
+                <input type="text" id="popularSearchInput" placeholder="Cari judul buku atau penulis...">
+                <button class="btn btn-primary" onclick="searchPopularBooks()">
+                    <i class="fas fa-search"></i> Cari
+                </button>
             </div>
 
-            <!-- KATEGORI (FILTER) -->
+            <div class="active-category-label" id="activeCategoryLabel" style="display: none;">
+                <i class="fas fa-filter"></i>
+                <span id="categoryName">Semua Kategori</span>
+            </div>
+
             <div class="category-filter">
+    <button class="category-btn active" data-category="all" onclick="filterByCategory('all')">
+        <i class="fas fa-th"></i> Semua Kategori
+    </button>
     <?php foreach ($kategori_buku as $kategori): ?>
-        <button class="btn btn-outline" onclick="filterByCategory(<?php echo $kategori['id']; ?>)">
+        <button class="category-btn" data-category="<?php echo $kategori['id']; ?>" onclick="filterByCategory(<?php echo $kategori['id']; ?>, '<?php echo htmlspecialchars($kategori['nama_kategori']); ?>')">
             <?php echo htmlspecialchars($kategori['nama_kategori']); ?>
         </button>
     <?php endforeach; ?>
 </div>
 
-<div class="books-grid">
+<div class="books-grid" id="booksGrid">
             <?php foreach ($buku_populer as $kategori_id => $books): ?>
                 <?php foreach ($books as $book): ?>
-                    <div class="book-card" data-id="<?php echo $book['id']; ?>">
+                    <div class="book-card" data-id="<?php echo $book['id']; ?>" data-kategori-id="<?php echo $kategori_id; ?>" data-judul="<?php echo strtolower(htmlspecialchars($book['judul'])); ?>" data-penulis="<?php echo strtolower(htmlspecialchars($book['penulis'])); ?>">
                         <?php
                         $cover = 'assets/default-cover.jpg';
                         if (!empty($book['cover'])) {
-                            $cover = 'uploads/' . $book['cover'];
+                            $cover = 'assets/img/' . $book['cover'];
                         }
                         ?>
                         <img src="<?php echo htmlspecialchars($cover); ?>" alt="<?php echo htmlspecialchars($book['judul']); ?>">
@@ -231,11 +279,9 @@ foreach ($kategori_buku as $kategori) {
                 <?php endforeach; ?>
             <?php endforeach; ?>
         </div>
-
     </section>
 
 
-    <!-- Features Section -->
     <section class="features">
         <div class="container">
             <div class="section-header">
@@ -249,7 +295,7 @@ foreach ($kategori_buku as $kategori) {
                         <i class="fas fa-book-open"></i>
                     </div>
                     <h3>Koleksi Lengkap</h3>
-                    <p>3.500+ buku dari berbagai kategori: pelajaran, fiksi, non-fiksi, komik, dan majalah</p>
+                    <p>3.500+ buku dari berbagai kategori: misteri, fiksi, non-fiksi, manga, dan fantasi</p>
                 </div>
 
                 <div class="feature-card">
@@ -295,7 +341,6 @@ foreach ($kategori_buku as $kategori) {
         </div>
     </section>
 
-    <!-- How It Works Section -->
     <section class="how-it-works">
         <div class="container">
             <div class="section-header">
@@ -343,7 +388,6 @@ foreach ($kategori_buku as $kategori) {
         </div>
     </section>
 
-    <!-- Rules Section -->
     <section class="rules" id="aturan">
         <div class="container">
             <div class="rules-image">
@@ -416,7 +460,6 @@ foreach ($kategori_buku as $kategori) {
         </div>
     </section>
 
-    <!-- Testimonials Section -->
     <section class="testimonials">
         <div class="container">
             <div class="section-header">
@@ -436,7 +479,7 @@ foreach ($kategori_buku as $kategori) {
                         <i class="fas fa-star"></i>
                         <i class="fas fa-star"></i>
                     </div>
-                    <p class="testimonial-text">"BukuHub sangat membantu buat nyari referensi tugas! Katalog digitalnya bikin cari buku jadi gampang banget."</p>
+                    <p class="testimonial-text">"PustakaMaya sangat membantu buat nyari referensi tugas! Katalog digitalnya bikin cari buku jadi gampang banget."</p>
                     <div class="testimonial-author">
                         <h4>Sarah Amelia</h4>
                         <p>Kelas 11 IPA</p>
@@ -454,7 +497,7 @@ foreach ($kategori_buku as $kategori) {
                         <i class="fas fa-star"></i>
                         <i class="fas fa-star"></i>
                     </div>
-                    <p class="testimonial-text">"Suka banget sama koleksi komik dan novel di perpus. Ruang bacanya juga nyaman, cocok buat belajar kelompok."</p>
+                    <p class="testimonial-text">"Suka banget sama koleksi manga di perpus. Ruang bacanya juga nyaman, cocok buat belajar kelompok."</p>
                     <div class="testimonial-author">
                         <h4>Rizky Pratama</h4>
                         <p>Kelas 12 IPS</p>
@@ -472,7 +515,7 @@ foreach ($kategori_buku as $kategori) {
                         <i class="fas fa-star"></i>
                         <i class="fas fa-star"></i>
                     </div>
-                    <p class="testimonial-text">"Notifikasi pengingat pengembalian buku sangat berguna! Jadi nggak khawatir telat lagi."</p>
+                    <p class="testimonial-text">"PustakaMaya adalah perpustakaan digital yang memudahkan pengguna mencari, meminjam, dan mengelola buku secara online dengan antarmuka yang sederhana dan aksesibilitas tinggi."</p>
                     <div class="testimonial-author">
                         <h4>Nadia Putri</h4>
                         <p>Kelas 10</p>
@@ -506,18 +549,17 @@ function filterByCategory(categoryId) {
     fetch('src/ambil_buku_kategori.php?category_id=' + categoryId)
         .then(response => response.json())
         .then(data => {
-            console.log(data); // Cek data yang diterima
+            console.log(data);
             let booksContainer = document.querySelector('.books-grid');
-            booksContainer.innerHTML = '';  // Bersihkan buku yang ada sebelumnya
+            booksContainer.innerHTML = '';
 
-            // Tambahkan buku berdasarkan kategori
             data.forEach(book => {
                 let bookItem = document.createElement('div');
                 bookItem.classList.add('book-card');
 
                 let cover = 'assets/default-cover.jpg';
                 if (book.cover) {
-                    cover = 'uploads/' + book.cover;
+                    cover = 'assets/img/' + book.cover;
                 }
 
                 bookItem.setAttribute('data-id', book.id);
@@ -529,7 +571,6 @@ function filterByCategory(categoryId) {
                     </div>
                 `;
 
-                // Tambahkan event listener untuk klik
                 bookItem.addEventListener('click', function () {
                     const id = this.dataset.id;
                     if (!id) {
@@ -545,10 +586,85 @@ function filterByCategory(categoryId) {
         .catch(error => console.error('Error:', error));
 }
 
+function searchPopularBooks() {
+    const searchTerm = document.getElementById('popularSearchInput').value.toLowerCase().trim();
+    const bookCards = document.querySelectorAll('.book-card');
+    let visibleCount = 0;
+
+    bookCards.forEach(card => {
+        const judul = card.getAttribute('data-judul');
+        const penulis = card.getAttribute('data-penulis');
+        
+        if (judul.includes(searchTerm) || penulis.includes(searchTerm) || searchTerm === '') {
+            card.style.display = 'block';
+            visibleCount++;
+        } else {
+            card.style.display = 'none';
+        }
+    });
+
+    showSearchResult(visibleCount, bookCards.length);
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('popularSearchInput');
+    if (searchInput) {
+        searchInput.addEventListener('input', searchPopularBooks);
+    }
+});
+
+function showSearchResult(visible, total) {
+    let existingMsg = document.querySelector('.search-result-msg');
+    if (existingMsg) {
+        existingMsg.remove();
+    }
+
+    const booksGrid = document.getElementById('booksGrid');
+    
+    if (visible === 0) {
+        const msg = document.createElement('div');
+        msg.className = 'search-result-msg no-results';
+        msg.innerHTML = '<i class="fas fa-search"></i> <p>Tidak ada buku yang sesuai dengan pencarian</p>';
+        booksGrid.before(msg);
+    }
+}
+
+function filterByCategory(categoryId, categoryName = 'Semua Kategori') {
+    const bookCards = document.querySelectorAll('.book-card');
+    const categoryButtons = document.querySelectorAll('.category-btn');
+    const activeCategoryLabel = document.getElementById('activeCategoryLabel');
+    const categoryNameSpan = document.getElementById('categoryName');
+    
+    categoryButtons.forEach(btn => btn.classList.remove('active'));
+    if (categoryId === 'all') {
+        document.querySelector('[data-category="all"]').classList.add('active');
+        activeCategoryLabel.style.display = 'none';
+        
+        bookCards.forEach(card => {
+            card.style.display = 'block';
+        });
+    } else {
+        document.querySelector(`[data-category="${categoryId}"]`).classList.add('active');
+        activeCategoryLabel.style.display = 'flex';
+        categoryNameSpan.textContent = categoryName;
+        
+        bookCards.forEach(card => {
+            const cardCategoryId = card.getAttribute('data-kategori-id');
+            if (cardCategoryId === categoryId.toString()) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+    
+    document.getElementById('popularSearchInput').value = '';
+}
+
 window.onload = function() {
-    filterByCategory(12);
+    filterByCategory('all');
 }
 </script>
-
 </body>
 </html>
+

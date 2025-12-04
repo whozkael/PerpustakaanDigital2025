@@ -2,13 +2,12 @@
 session_start();
 require_once '../config/koneksi.php';
 
-// Cek apakah user sudah login dan role admin
-if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
-    header('Location: ../src/login.php');
+$user_role = $_SESSION['role'] ?? $_SESSION['ROLE'] ?? '';
+if (!isset($_SESSION['user_id']) || strtolower($user_role) !== 'admin') {
+    header('Location: login_admin.php');
     exit;
 }
 
-// Handle settings update
 $message = '';
 $message_type = '';
 
@@ -20,7 +19,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $username = escape($_POST['username']);
             $email = escape($_POST['email']);
 
-            // Check if email already exists for other users
             $query_check = "SELECT id FROM users WHERE email='$email' AND id != " . $_SESSION['user_id'];
             $result_check = query($query_check);
             if (mysqli_num_rows($result_check) > 0) {
@@ -50,7 +48,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $message = 'Password minimal 6 karakter.';
                 $message_type = 'error';
             } else {
-                // Verify current password
                 $query_user = "SELECT PASSWORD FROM users WHERE id=" . $_SESSION['user_id'];
                 $result_user = query($query_user);
                 $user = fetch_one($result_user);
@@ -74,12 +71,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Get current user data
-$query_user = "SELECT username, email FROM users WHERE id=" . $_SESSION['user_id'];
+$query_user = "SELECT * FROM users WHERE id=" . $_SESSION['user_id'];
 $result_user = query($query_user);
 $current_user = fetch_one($result_user);
 
-// Menutup koneksi
 mysqli_close($conn);
 ?>
 
@@ -89,20 +84,20 @@ mysqli_close($conn);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pengaturan - Admin Dashboard</title>
-    <link rel="stylesheet" href="../assets/dashboard_admin.css">
+    <link rel="stylesheet" href="../assets/dashboard_admin.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
     <div class="dashboard">
         <div class="sidebar">
-            <h2><i class="fas fa-tachometer-alt"></i> Admin Panel</h2>
+            <h2><i class="fas fa-book-open"></i> Admin Panel</h2>
             <ul>
-                <li><a href="index.php"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="index.php"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
                 <li><a href="buku.php"><i class="fas fa-book"></i> Kelola Buku</a></li>
                 <li><a href="kategori.php"><i class="fas fa-tags"></i> Kelola Kategori</a></li>
                 <li><a href="pengguna.php"><i class="fas fa-users"></i> Kelola Pengguna</a></li>
-                <li><a href="pengaturan.php" class="active"><i class="fas fa-cog"></i> Pengaturan</a></li>
-                <li><a href="../src/logout.php"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                <li><a href="pengaturan.php"><i class="fas fa-cog"></i> Pengaturan</a></li>
+                <li><a href="../src/logout.php" style="margin-top: 20px;"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
             </ul>
         </div>
 
@@ -118,7 +113,6 @@ mysqli_close($conn);
             <?php endif; ?>
 
             <div class="settings-container">
-                <!-- Profile Settings -->
                 <div class="settings-section">
                     <h2><i class="fas fa-user"></i> Pengaturan Profil</h2>
                     <form method="POST" class="settings-form">
@@ -138,7 +132,6 @@ mysqli_close($conn);
                     </form>
                 </div>
 
-                <!-- Password Settings -->
                 <div class="settings-section">
                     <h2><i class="fas fa-lock"></i> Ubah Password</h2>
                     <form method="POST" class="settings-form">
@@ -163,7 +156,6 @@ mysqli_close($conn);
                     </form>
                 </div>
 
-                <!-- System Information -->
                 <div class="settings-section">
                     <h2><i class="fas fa-info-circle"></i> Informasi Sistem</h2>
                     <div class="system-info">
@@ -191,7 +183,6 @@ mysqli_close($conn);
     </div>
 
     <script>
-        // Password confirmation validation
         document.querySelector('form[action*="change_password"]').addEventListener('submit', function(e) {
             var newPass = document.getElementById('new_password').value;
             var confirmPass = document.getElementById('confirm_password').value;

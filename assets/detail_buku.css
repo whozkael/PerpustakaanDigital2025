@@ -1,25 +1,35 @@
 .book-detail-page {
-    padding: 40px 0;
-    background: #f9fafb;
+    padding: 80px 0;
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    min-height: 100vh;
 }
 
 .detail-layout {
     display: grid;
     grid-template-columns: 2fr 1fr;
-    gap: 32px;
+    gap: 40px;
 }
 
 .detail-top {
     display: flex;
-    gap: 24px;
+    gap: 32px;
+    background: white;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(37, 99, 235, 0.1);
 }
 
 .detail-cover img {
-    width: 260px;
+    width: 300px;
     max-width: 100%;
-    border-radius: 12px;
-    box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
     object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.detail-cover img:hover {
+    transform: scale(1.05);
 }
 
 .detail-info {
@@ -27,70 +37,165 @@
 }
 
 .detail-breadcrumb {
-    font-size: 13px;
-    color: #6b7280;
-    margin-bottom: 8px;
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 12px;
+    font-weight: 500;
 }
 
 .detail-breadcrumb a {
-    color: #2563eb;
+    color: #3b82f6;
     text-decoration: none;
+    transition: color 0.3s;
+}
+
+.detail-breadcrumb a:hover {
+    color: #2563eb;
 }
 
 .detail-title {
-    font-size: 26px;
-    margin: 0 0 8px;
+    font-size: 36px;
+    margin: 0 0 16px;
+    color: #1e293b;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.detail-author {
+    font-size: 18px;
+    color: #475569;
+    margin-bottom: 20px;
 }
 
 .detail-author span {
-    font-weight: 600;
+    font-weight: 700;
+    color: #1e293b;
 }
 
 .detail-meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
-    font-size: 14px;
-    color: #4b5563;
-    margin: 10px 0;
+    gap: 20px;
+    font-size: 15px;
+    color: #64748b;
+    margin: 16px 0 24px;
+    padding: 16px;
+    background: #f8fafc;
+    border-radius: 12px;
+}
+
+.detail-meta span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .detail-meta i {
-    margin-right: 4px;
+    color: #3b82f6;
+    font-size: 16px;
 }
 
 .detail-stock {
-    margin: 10px 0 16px;
-    font-size: 14px;
+    margin: 0 0 24px;
+    font-size: 16px;
+    font-weight: 600;
 }
 
 .badge-tersedia {
-    color: #16a34a;
-    font-weight: 600;
+    display: inline-block;
+    padding: 8px 16px;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    border-radius: 8px;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
 }
 
 .badge-habis {
-    color: #dc2626;
-    font-weight: 600;
+    display: inline-block;
+    padding: 8px 16px;
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: white;
+    border-radius: 8px;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
 }
 
 .detail-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 16px;
+    margin-top: 32px;
+    position: relative;
+    z-index: 1;
+}
+
+.detail-actions .btn {
+    padding: 14px 32px;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    border: none;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.detail-actions .btn-primary {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+}
+
+.detail-actions .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(37, 99, 235, 0.4);
+}
+
+.detail-actions .btn-outline {
+    border: 2px solid #3b82f6;
+    color: #3b82f6;
+    background: white;
+}
+
+.detail-actions .btn-outline:hover {
+    background: #3b82f6;
+    color: white;
+    transform: translateY(-2px);
 }
 
 .detail-description-card {
+    background: white;
+    padding: 32px;
+    border-radius: 16px;
     margin-top: 32px;
-    background: #fff;
-    padding: 20px;
-    border-radius: 12px;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    box-shadow: 0 8px 30px rgba(37, 99, 235, 0.08);
 }
 
 .detail-description-card h2 {
-    margin-top: 0;
-    margin-bottom: 12px;
+    font-size: 24px;
+    color: #1e293b;
+    margin-bottom: 20px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.detail-description-card h2::before {
+    content: '';
+    width: 4px;
+    height: 24px;
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    border-radius: 2px;
+}
+
+.detail-description-card p {
+    color: #475569;
+    line-height: 1.8;
+    font-size: 15px;
 }
 
 .detail-table {

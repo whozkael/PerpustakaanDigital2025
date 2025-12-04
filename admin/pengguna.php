@@ -2,13 +2,12 @@
 session_start();
 require_once '../config/koneksi.php';
 
-// Cek apakah user sudah login dan role admin
-if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
-    header('Location: ../src/login.php');
+$user_role = $_SESSION['role'] ?? $_SESSION['ROLE'] ?? '';
+if (!isset($_SESSION['user_id']) || strtolower($user_role) !== 'admin') {
+    header('Location: login_admin.php');
     exit;
 }
 
-// Handle CRUD operations
 $message = '';
 $message_type = '';
 
@@ -50,11 +49,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Handle delete
 if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['id'])) {
     $id = (int)$_GET['id'];
 
-    // Prevent admin from deleting themselves
     if ($id == $_SESSION['user_id']) {
         $message = 'Tidak dapat menghapus akun sendiri!';
         $message_type = 'error';
@@ -70,12 +67,10 @@ if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['id'])
     }
 }
 
-// Get all users
 $query_users = "SELECT * FROM users ORDER BY id DESC";
 $result_users = query($query_users);
 $users = fetch_all($result_users);
 
-// Get user for editing (for AJAX or direct load)
 $edit_user = null;
 if (isset($_GET['action']) && $_GET['action'] === 'edit' && isset($_GET['id'])) {
     $id = (int)$_GET['id'];
@@ -83,7 +78,6 @@ if (isset($_GET['action']) && $_GET['action'] === 'edit' && isset($_GET['id'])) 
     $result_edit = query($query_edit);
     $edit_user = fetch_one($result_edit);
 
-    // If AJAX request, return JSON
     if (isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
         header('Content-Type: application/json');
         echo json_encode($edit_user);
@@ -91,7 +85,6 @@ if (isset($_GET['action']) && $_GET['action'] === 'edit' && isset($_GET['id'])) 
     }
 }
 
-// Menutup koneksi
 mysqli_close($conn);
 ?>
 
@@ -101,20 +94,20 @@ mysqli_close($conn);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kelola Pengguna - Admin Dashboard</title>
-    <link rel="stylesheet" href="../assets/dashboard_admin.css">
+    <link rel="stylesheet" href="../assets/dashboard_admin.css?v=<?php echo time(); ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
     <div class="dashboard">
         <div class="sidebar">
-            <h2><i class="fas fa-tachometer-alt"></i> Admin Panel</h2>
+            <h2><i class="fas fa-book-open"></i> Admin Panel</h2>
             <ul>
-                <li><a href="index.php"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="index.php"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
                 <li><a href="buku.php"><i class="fas fa-book"></i> Kelola Buku</a></li>
                 <li><a href="kategori.php"><i class="fas fa-tags"></i> Kelola Kategori</a></li>
                 <li><a href="pengguna.php" class="active"><i class="fas fa-users"></i> Kelola Pengguna</a></li>
                 <li><a href="pengaturan.php"><i class="fas fa-cog"></i> Pengaturan</a></li>
-                <li><a href="../src/logout.php"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                <li><a href="../src/logout.php" style="margin-top: 20px;"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
             </ul>
         </div>
 
@@ -170,7 +163,6 @@ mysqli_close($conn);
         </div>
     </div>
 
-    <!-- Modal for Add/Edit User -->
     <div id="userModal" class="modal">
         <div class="modal-content">
             <span class="close">&times;</span>
@@ -213,7 +205,7 @@ mysqli_close($conn);
     </div>
 
     <script>
-        // Modal functionality
+
         var modal = document.getElementById('userModal');
         var btn = document.getElementById('addUserBtn');
         var span = document.getElementsByClassName('close')[0];
@@ -269,7 +261,7 @@ mysqli_close($conn);
             });
         }
 
-        // Pre-fill form for editing
+
         <?php if ($edit_user): ?>
             document.addEventListener('DOMContentLoaded', function() {
                 document.getElementById('modalTitle').textContent = 'Edit Pengguna';

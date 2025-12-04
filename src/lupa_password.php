@@ -18,7 +18,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $email_safe = escape($email);
 
-        // cek email ada atau tidak
         $cek = query("SELECT * FROM users WHERE email = '$email_safe' LIMIT 1");
 
         if (mysqli_num_rows($cek) === 0) {
@@ -49,15 +48,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lupa Password - PustakaMaya</title>
 
-    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <!-- CSS -->
     <link rel="stylesheet" href="../assets/style.css">
-    <link rel="stylesheet" href="../assets/login.css">
+    <link rel="stylesheet" href="../assets/login.css?v=<?php echo time(); ?>">
 </head>
 <body>
 
@@ -97,26 +91,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             >
         </div>
 
-        <div class="form-group">
+        <div class="form-group password-group">
             <label for="password">Password baru</label>
-            <input 
-                type="password" 
-                id="password" 
-                name="password" 
-                placeholder="Masukkan password baru"
-                required
-            >
+            <div class="password-wrapper">
+                <input 
+                    type="password" 
+                    id="password" 
+                    name="password" 
+                    placeholder="Masukkan password baru"
+                    required
+                >
+                <span class="toggle-password" onclick="togglePassword('password')">
+                    <i class="fas fa-eye" id="toggleIcon-password"></i>
+                </span>
+            </div>
         </div>
 
-        <div class="form-group">
+        <div class="form-group password-group">
             <label for="confirm_password">Konfirmasi password baru</label>
-            <input 
-                type="password" 
-                id="confirm_password" 
-                name="confirm_password" 
-                placeholder="Ulangi password baru"
-                required
-            >
+            <div class="password-wrapper">
+                <input 
+                    type="password" 
+                    id="confirm_password" 
+                    name="confirm_password" 
+                    placeholder="Ulangi password baru"
+                    required
+                >
+                <span class="toggle-password" onclick="togglePassword('confirm_password')">
+                    <i class="fas fa-eye" id="toggleIcon-confirm_password"></i>
+                </span>
+            </div>
         </div>
 
         <button type="submit" class="btn-login">Reset Password</button>
@@ -127,5 +131,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 </div>
 
+    <script>
+        function togglePassword(fieldId) {
+            const passwordField = document.getElementById(fieldId);
+            const toggleIcon = document.getElementById('toggleIcon-' + fieldId);
+            
+            if (passwordField.type === 'password') {
+                passwordField.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordField.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+    </script>
 </body>
 </html>

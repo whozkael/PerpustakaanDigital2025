@@ -1,11 +1,16 @@
 <?php
 session_start();
 
-// Hapus semua data session
+$user_role = $_SESSION['role'] ?? $_SESSION['ROLE'] ?? '';
+$is_admin = (strtolower($user_role) === 'admin');
+
 session_unset();
 session_destroy();
 
-// Redirect ke halaman login
-header('Location: login.php');
+if ($is_admin) {
+    header('Location: ../admin/login_admin.php');
+} else {
+    header('Location: login.php');
+}
 exit;
 ?>

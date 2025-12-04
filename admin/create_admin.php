@@ -10,7 +10,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'];
     $confirm_password = $_POST['confirm_password'];
 
-    // Validasi
     if (empty($username) || empty($email) || empty($password)) {
         $message = 'Semua field wajib diisi.';
         $message_type = 'error';
@@ -24,25 +23,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $message = 'Password minimal 6 karakter.';
         $message_type = 'error';
     } else {
-        // Cek apakah username sudah ada
         $check_username = query("SELECT id FROM users WHERE username = '$username'");
         if (mysqli_num_rows($check_username) > 0) {
             $message = 'Username sudah digunakan.';
             $message_type = 'error';
         } else {
-            // Cek apakah email sudah ada
             $check_email = query("SELECT id FROM users WHERE email = '$email'");
             if (mysqli_num_rows($check_email) > 0) {
                 $message = 'Email sudah terdaftar.';
                 $message_type = 'error';
             } else {
-                // Hash password
                 $hashed_password = password_hash($password, PASSWORD_DEFAULT);
 
-                // Insert admin user
-                $sql = "INSERT INTO users (username, email, PASSWORD, ROLE) VALUES ('$username', '$email', '$hashed_password', 'admin')";
-                if (query($sql)) {
-                    $message = 'Admin berhasil dibuat! Silakan login dengan akun tersebut.';
+                $query = "INSERT INTO users (username, email, password, ROLE, created_at) VALUES ('$username', '$email', '$hashed_password', 'admin', NOW())";
+                if (query($query)) {
+                    $message = 'Admin berhasil dibuat!';
                     $message_type = 'success';
                 } else {
                     $message = 'Gagal membuat admin.';
@@ -53,7 +48,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Menutup koneksi
 mysqli_close($conn);
 ?>
 
@@ -199,17 +193,14 @@ mysqli_close($conn);
     </div>
 
     <script>
-        // Password confirmation validation
         document.querySelector('form').addEventListener('submit', function(e) {
             var password = document.getElementById('password').value;
             var confirmPassword = document.getElementById('confirm_password').value;
-
             if (password !== confirmPassword) {
                 alert('Konfirmasi password tidak cocok!');
                 e.preventDefault();
                 return false;
             }
-
             if (password.length < 6) {
                 alert('Password minimal 6 karakter!');
                 e.preventDefault();
