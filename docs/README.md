@@ -120,12 +120,12 @@ git clone https://github.com/whozkael/PerpustakaanDigital2025.git
 #### 2️⃣ Buat Database
 1. Buka **Laragon** dan klik **"Database"** untuk membuka HeidiSQL atau phpMyAdmin
 2. Klik **"New"** untuk membuat database baru
-3. Beri nama database: `perpustakaan_digital`
+3. Beri nama database: `PerpustakaanDigital`
 4. Set Collation: `utf8mb4_general_ci`
-5. Klik **"Create"**
+5. Klik **"Create"
 
 #### 3️⃣ Import Struktur Database
-1. Pilih database `perpustakaan_digital` yang baru dibuat
+1. Pilih database `PerpustakaanDigital` yang baru dibuat
 2. Klik tab **"Import"**
 3. Klik **"Choose File"** dan pilih file SQL yang tersedia di repository
 4. Klik **"Go"** untuk mengimport seluruh struktur database dan data awal
@@ -137,8 +137,8 @@ git clone https://github.com/whozkael/PerpustakaanDigital2025.git
 ```php
 $host = 'localhost';        // Biasanya localhost
 $user = 'root';             // Username MySQL (default: root)
-$pass = '';                 // Password MySQL (default: kosong di XAMPP)
-$db   = 'perpustakaan_digital';  // Nama database
+$pass = '';                 // Password MySQL (default: kosong di Laragon)
+$db   = 'PerpustakaanDigital';  // Nama database
 ```
 
 #### 5️⃣ Buat Akun Admin
