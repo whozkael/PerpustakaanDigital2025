@@ -118,7 +118,7 @@ git clone https://github.com/whozkael/PerpustakaanDigital2025.git
 ```
 
 #### 2️⃣ Buat Database
-1. Buka **phpMyAdmin** di browser (`http://localhost/phpmyadmin`)
+1. Buka **Laragon** dan klik **"Database"** untuk membuka HeidiSQL atau phpMyAdmin
 2. Klik **"New"** untuk membuat database baru
 3. Beri nama database: `perpustakaan_digital`
 4. Set Collation: `utf8mb4_general_ci`
